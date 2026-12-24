@@ -134,11 +134,7 @@ void BST::removePtrMethod(BST_node *node, int item) {
 
 BST_node *BST::removeRecurMethod(BST_node *node, int data) {
   if (node == nullptr) {
-    if (node == root) {
-      throw std::runtime_error(
-          "[BST::removeRecurMethod] Can't removeItem: tree is empty");
-    }
-    return node;
+    return nullptr;
   }
   if (data > node->data) {
     node->right = removeRecurMethod(node->right, data);
@@ -151,28 +147,23 @@ BST_node *BST::removeRecurMethod(BST_node *node, int data) {
       node->left->parent = node;
     }
   } else {
-    BST_node *tmp = node;
+    BST_node *tmp = node, *p = tmp->parent;
     if (node->left == nullptr) {
       node = node->right;
-      if (node) {
-        node->parent = nullptr;
-      }
-      delete tmp;
-      return node;
     } else if (node->right == nullptr) {
       node = node->left;
-      if (node) {
-        node->parent = nullptr;
-      }
-      delete tmp;
-      return node;
     } else {
       // Both not NULL.
       tmp = extractNodeWithNullChild(findMin(node->right));
       std::swap(node->data, tmp->data);
-      delete tmp;
-      return node;
     }
+    if (tmp == root) {
+      root = node;
+    }
+    if (node) {
+      node->parent = p;
+    }
+    delete tmp;
   }
   return node;
 }
